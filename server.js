@@ -1,7 +1,12 @@
+
+const http = require("http");
 const WebSocket = require("ws");
 
 const PORT = process.env.PORT || 10000;
-const wss = new WebSocket.Server({ port: PORT });
+
+const server = http.createServer();
+
+const wss = new WebSocket.Server({ server });
 
 wss.on("connection", (ws) => {
     console.log("Un joueur est connecté !");
@@ -9,7 +14,6 @@ wss.on("connection", (ws) => {
     ws.on("message", (message) => {
         console.log("Message reçu :", message.toString());
 
-        // Transmettre le message aux autres joueurs
         wss.clients.forEach((client) => {
             if (client !== ws && client.readyState === WebSocket.OPEN) {
                 client.send(message.toString());
@@ -22,4 +26,6 @@ wss.on("connection", (ws) => {
     });
 });
 
-console.log("Serveur WebSocket démarré sur le port", PORT);
+server.listen(PORT, "0.0.0.0", () => {
+    console.log("Serveur WebSocket démarré sur le port", PORT);
+});
