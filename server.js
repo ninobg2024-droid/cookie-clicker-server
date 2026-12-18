@@ -10,37 +10,38 @@ const wss = new WebSocket.Server({ server });
 // Solde global administrateur
 let chocolatsAdmin = 0;
 
+// Envoyer le solde à tous les joueurs
+function envoyerSolde() {
+    wss.clients.forEach((client) => {
+        if (client.readyState === WebSocket.OPEN) {
+            client.send(String(chocolatsAdmin));
+        }
+    });
+}
+
 wss.on("connection", (ws) => {
     console.log("Un joueur est connecté !");
 
     // Envoyer le solde actuel au joueur
-    ws.send(JSON.stringify({
-        type: "SOLDE",
-        solde: chocolatsAdmin
-    }));
+    ws.send(String(chocolatsAdmin));
 
     ws.on("message", (message) => {
         try {
             const data = JSON.parse(message.toString());
 
-            // Achat de bonus
             if (data.type === "ACHAT_BONUS") {
                 const montant = Number(data.montant);
 
-                if (Number.isInteger(montant) && montant > 0 && montant <= 100) {
+                if (
+                    Number.isInteger(montant) &&
+                    montant > 0 &&
+                    montant <= 100
+                ) {
                     chocolatsAdmin += montant;
 
                     console.log("Nouveau solde admin :", chocolatsAdmin);
 
-                    // Informer tous les joueurs
-                    wss.clients.forEach((client) => {
-                        if (client.readyState === WebSocket.OPEN) {
-                            client.send(JSON.stringify({
-                                type: "SOLDE",
-                                solde: chocolatsAdmin
-                            }));
-                        }
-                    });
+                    envoyerSolde();
                 }
             }
         } catch (error) {
@@ -56,3 +57,4 @@ wss.on("connection", (ws) => {
 server.listen(PORT, "0.0.0.0", () => {
     console.log("Serveur WebSocket démarré sur le port", PORT);
 });
+
