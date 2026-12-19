@@ -95,6 +95,8 @@ wss.on("connection", (ws) => {
     ws.send(String(chocolatsAdmin));
 
     ws.on("message", async (message) => {
+        console.log("MESSAGE REÇU :", message.toString());
+
         try {
             const data = JSON.parse(message.toString());
 
