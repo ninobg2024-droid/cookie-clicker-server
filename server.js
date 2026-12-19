@@ -7,7 +7,11 @@ const TOKEN = process.env.GITHUB_TOKEN;
 const OWNER = process.env.GITHUB_OWNER;
 const REPO = process.env.GITHUB_REPO;
 
-const server = http.createServer();
+const server = http.createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Serveur WebSocket actif !");
+});
+
 const wss = new WebSocket.Server({ server });
 
 let chocolatsAdmin = 0;
@@ -34,6 +38,7 @@ async function chargerSolde() {
     if (reponse.status === 404) {
         chocolatsAdmin = 0;
         fichierSha = null;
+        console.log("Aucun solde existant. Départ à 0.");
         return;
     }
 
@@ -67,7 +72,8 @@ async function sauvegarderSolde() {
     const reponse = await githubRequest("PUT", donnees);
 
     if (!reponse.ok) {
-        throw new Error("Impossible de sauvegarder le solde sur GitHub.");
+        const erreur = await reponse.text();
+        throw new Error("Sauvegarde impossible : " + erreur);
     }
 
     const fichier = await reponse.json();
